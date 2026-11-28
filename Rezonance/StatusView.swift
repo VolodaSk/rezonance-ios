@@ -25,7 +25,7 @@ struct StatusView: View {
                                 Text("Baterie")
                                 Spacer()
                                 Image(systemName: batIcon(bp)).foregroundStyle(bp < 20 ? .red : .green)
-                                Text(bp < 0 ? "—" : String(format: "%d %% (%.2f V)", bp, bv)).foregroundStyle(.secondary)
+                                Text(bp < 0 ? "—" : String(format: "%ld %% (%.2f V)", bp, bv)).foregroundStyle(.secondary)
                             }
                         }
                         if let sl = s.sleep { row("Spánek", sl < 0 ? "vypnut" : "za \(sl) s") }
