@@ -29,6 +29,8 @@ struct DevStatus: Decodable {
     let fs: Double
     let cal: Double
     let sleep: Int?
+    let bat: Double?
+    let batp: Int?
     let adxl: Bool
     let meas: Int
     let ovr: Int

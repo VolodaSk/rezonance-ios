@@ -20,6 +20,14 @@ struct StatusView: View {
                         row("ADXL345", s.adxl ? "OK" : "CHYBA")
                         row("Vzorkování", String(format: "%.1f Hz", s.fs))
                         row("Měřítko", String(format: "%.3f mg/LSB", s.cal))
+                        if let bp = s.batp, let bv = s.bat {
+                            HStack {
+                                Text("Baterie")
+                                Spacer()
+                                Image(systemName: batIcon(bp)).foregroundStyle(bp < 20 ? .red : .green)
+                                Text(bp < 0 ? "—" : String(format: "%d %% (%.2f V)", bp, bv)).foregroundStyle(.secondary)
+                            }
+                        }
                         if let sl = s.sleep { row("Spánek", sl < 0 ? "vypnut" : "za \(sl) s") }
                         row("Měření", "\(s.meas) (přetečení \(s.ovr))")
                         row("Uptime", uptime(s.uptime))
@@ -49,6 +57,16 @@ struct StatusView: View {
 
     private func row(_ k: String, _ v: String) -> some View {
         HStack { Text(k); Spacer(); Text(v).foregroundStyle(.secondary).multilineTextAlignment(.trailing) }
+    }
+
+    private func batIcon(_ p: Int) -> String {
+        switch p {
+        case ..<10: return "battery.0percent"
+        case ..<35: return "battery.25percent"
+        case ..<60: return "battery.50percent"
+        case ..<85: return "battery.75percent"
+        default: return "battery.100percent"
+        }
     }
 
     private func uptime(_ u: Int) -> String {
