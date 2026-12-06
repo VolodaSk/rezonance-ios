@@ -44,7 +44,7 @@ struct ApiError: LocalizedError {
 
 final class Api {
     static let shared = Api()
-    var host: String { UserDefaults.standard.string(forKey: "host") ?? "192.168.0.30" }
+    var host: String { UserDefaults.standard.string(forKey: "host") ?? "1.1.1.1" }
 
     private lazy var session: URLSession = {
         let c = URLSessionConfiguration.default
