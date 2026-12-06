@@ -110,11 +110,25 @@ struct MeasureView: View {
     }
 
     private func writeCSV(_ s: Spectrum) -> URL? {
-        var t = "freq_hz,x_mg,y_mg,z_mg\n"
-        for k in 0..<s.x.count {
-            t += String(format: "%.3f,%.2f,%.2f,%.2f\n", Double(k) * s.df, s.x[k], s.y[k], s.z[k])
+        // Excel (CZ/SK): středník a desetinná čárka, UTF-8 s BOM
+        func n(_ v: Double, _ d: Int) -> String { String(format: "%.\(d)f", v).replacingOccurrences(of: ".", with: ",") }
+        let df = DateFormatter(); df.dateFormat = "d.M.yyyy HH:mm:ss"
+        var L = ["Měřič rezonancí – měření spektra", "Datum;" + df.string(from: Date()),
+                 "Vzorkování [Hz];" + n(s.fs, 0), "Rozlišení [Hz];" + n(s.df, 2), "Rozsah do [Hz];" + n(fmax, 0),
+                 "Průměrování;\(s.avg)", "", "Dominantní frekvence",
+                 "Osa;1. vrchol [Hz];Amplituda [mg];2. vrchol [Hz];Amplituda [mg];3. vrchol [Hz];Amplituda [mg]"]
+        for a in 0..<3 {
+            L.append(axisNames[a] + ";" + s.peaks[a].prefix(3).map { $0[0] > 0 ? n($0[0], 1) + ";" + n($0[1], 1) : ";" }.joined(separator: ";"))
         }
-        let u = FileManager.default.temporaryDirectory.appendingPathComponent("rezonance_\(Int(Date().timeIntervalSince1970)).csv")
-        return (try? t.write(to: u, atomically: true, encoding: .utf8)) != nil ? u : nil
+        L += ["", "Spektrum", "Frekvence [Hz];X [mg];Y [mg];Z [mg]"]
+        for k in 0..<s.x.count {
+            let f = Double(k) * s.df
+            if f > fmax { break }
+            L.append(n(f, 1) + ";" + n(s.x[k], 2) + ";" + n(s.y[k], 2) + ";" + n(s.z[k], 2))
+        }
+        let fn = DateFormatter(); fn.dateFormat = "yyyyMMdd_HHmm"
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent("spektrum_\(fn.string(from: Date())).csv")
+        let text = "\u{FEFF}" + L.joined(separator: "\r\n")
+        return (try? text.write(to: u, atomically: true, encoding: .utf8)) != nil ? u : nil
     }
 }

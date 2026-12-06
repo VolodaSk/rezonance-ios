@@ -21,7 +21,7 @@ struct SettingsView: View {
                     Link("Aktualizace firmwaru (OTA)", destination: URL(string: "http://\(host)/update") ?? URL(string: "http://192.168.0.30/update")!)
                 }
                 Section {
-                    Text("Rezonance iOS 1.1.0").foregroundStyle(.secondary)
+                    Text("Rezonance iOS 1.1.1").foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Nastavení")
